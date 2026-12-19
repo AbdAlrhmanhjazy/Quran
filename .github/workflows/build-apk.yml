@@ -25,9 +25,19 @@ jobs:
 
       - name: Prepare web bundle (www)
         run: |
-          mkdir -p www audio
-          cp -r index.html style.css app.js manifest.json sw.js audio www/
-          [ -f icon-512.png ] && cp icon-512.png www/
+          rm -rf www
+          mkdir -p www/audio
+          for f in index.html style.css app.js manifest.json sw.js icon-512.png; do
+            if [ -f "$f" ]; then
+              cp "$f" www/
+            else
+              echo "Warning: $f not found"
+            fi
+          done
+          if [ -d "audio" ]; then
+            cp -r audio/. www/audio/
+          fi
+          ls -la www www/audio
 
       - name: Init Capacitor Android wrapper if missing
         run: |
