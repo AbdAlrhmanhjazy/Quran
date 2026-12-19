@@ -243,6 +243,7 @@
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     clearTimeout(quickIqTimer); clearTimeout(sleepTimerId);
     stopAtEndOfSurah = false;
+    document.querySelectorAll('#mushafText .ayah-item.active-ayah').forEach(el => el.classList.remove('active-ayah'));
     toast('تم إيقاف الصوت ⏹');
   }
 
@@ -469,6 +470,7 @@
       if (mins > 0) { sleepTimerId = setTimeout(() => { stopAllAudio(); toast('انتهى مؤقت النوم'); }, mins * 60000); toast(`إيقاف بعد ${mins} دقيقة`); }
     });
     audioEl.addEventListener('ended', () => {
+      document.querySelectorAll('#mushafText .ayah-item.active-ayah').forEach(el => el.classList.remove('active-ayah'));
       if (stopAtEndOfSurah) { stopAllAudio(); return; }
       if (state.autoNext && !state.loopAudio) playSurah(state.currentSurah < 114 ? state.currentSurah + 1 : 1);
     });
@@ -552,6 +554,69 @@
       } else { toast('البوصلة جاهزة على الأجهزة الداعمة'); }
     });
     document.getElementById('btnResetAll').addEventListener('click', () => { localStorage.removeItem('rukn_hussary_pro_v5'); location.reload(); });
+
+    // السحب بالإصبع (Swipe) للتنقل بين السور على الجوال
+    const mushafBox = document.getElementById('mushafText');
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    mushafBox.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    mushafBox.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)) return;
+
+      if (dx > 0) {
+        if (state.currentSurah < 114) {
+          state.currentSurah += 1;
+          save(); renderMushaf(); renderNotes();
+          toast('السورة التالية ←');
+        }
+      } else {
+        if (state.currentSurah > 1) {
+          state.currentSurah -= 1;
+          save(); renderMushaf(); renderNotes();
+          toast('→ السورة السابقة');
+        }
+      }
+    }, { passive: true });
+
+    // تظليل الآية تلقائياً أثناء قراءة الشيخ الحصري
+    function highlightAyahByProgress() {
+      const verses = state.quranCache[state.currentSurah];
+      if (!verses || !verses.length || !audioEl.duration || isNaN(audioEl.duration)) return;
+
+      const weights = verses.map(v => Math.max(4, v.length));
+      const totalWeight = weights.reduce((a, b) => a + b, 0);
+      const progress = audioEl.currentTime / audioEl.duration;
+
+      let acc = 0;
+      let activeIdx = 0;
+      for (let i = 0; i < weights.length; i++) {
+        acc += weights[i] / totalWeight;
+        if (progress <= acc) {
+          activeIdx = i;
+          break;
+        }
+      }
+
+      const activeAyahNum = activeIdx + 1;
+      document.querySelectorAll('#mushafText .ayah-item.active-ayah').forEach(el => {
+        if (Number(el.dataset.ayah) !== activeAyahNum) el.classList.remove('active-ayah');
+      });
+
+      const targetEl = document.querySelector(`#mushafText .ayah-item[data-ayah="${activeAyahNum}"]`);
+      if (targetEl && !targetEl.classList.contains('active-ayah')) {
+        targetEl.classList.add('active-ayah');
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    audioEl.addEventListener('timeupdate', highlightAyahByProgress);
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   }
