@@ -47,11 +47,11 @@ jobs:
           if [ ! -f "android/gradlew" ]; then
             rm -rf android
             npm init -y
-            npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications @capacitor/haptics @capacitor/splash-screen
+            npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor/haptics@6 @capacitor/splash-screen@6
             npx cap init "Rukn Hussary" "com.rukn.hussary" --web-dir www
             npx cap add android
           else
-            npm install @capacitor/local-notifications @capacitor/haptics @capacitor/splash-screen || true
+            npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor/haptics@6 @capacitor/splash-screen@6 || true
           fi
 
           [ -f "custom_android/capacitor.config.json" ] && cp custom_android/capacitor.config.json capacitor.config.json
