@@ -47,6 +47,20 @@ jobs:
             npx cap init "Rukn Hussary" "com.rukn.hussary" --web-dir www
             npx cap add android
           fi
+
+      - name: Apply custom Android configs if present
+        run: |
+          if [ -f "android/capacitor.config.json" ]; then
+            cp android/capacitor.config.json capacitor.config.json
+          fi
+          if [ -f "android/app/src/main/res/values/strings.xml" ]; then
+            mkdir -p android/app/src/main/res/values
+            cp android/app/src/main/res/values/strings.xml android/app/src/main/res/values/strings.xml
+          fi
+          if [ -f "android/app/src/main/res/xml/network_security_config.xml" ]; then
+            mkdir -p android/app/src/main/res/xml
+            cp android/app/src/main/res/xml/network_security_config.xml android/app/src/main/res/xml/network_security_config.xml
+          fi
           npx cap copy android
 
       - name: Apply app icon to Android mipmap folders
