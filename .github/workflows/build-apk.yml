@@ -1,4 +1,4 @@
-name: Build Rukn Hussary APK
+name: Build Rukn Hussary APK (Pro v7)
 
 on:
   workflow_dispatch:
@@ -23,51 +23,39 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Download Full Offline Quran (114 Surahs) into data/quran-full.json
+        run: |
+          mkdir -p data
+          curl -fsSL "https://api.alquran.cloud/v1/quran/quran-uthmani" -o data/quran-full.json || echo "Warning: could not fetch full quran"
+          ls -lh data/
+
       - name: Prepare web bundle (www)
         run: |
           rm -rf www
-          mkdir -p www/audio
+          mkdir -p www/audio www/data
           for f in index.html style.css app.js manifest.json sw.js icon-512.png; do
-            if [ -f "$f" ]; then
-              cp "$f" www/
-            else
-              echo "Warning: $f not found"
-            fi
+            [ -f "$f" ] && cp "$f" www/
           done
-          if [ -d "audio" ]; then
-            cp -r audio/. www/audio/
-          fi
-          ls -la www www/audio
+          [ -d "audio" ] && cp -r audio/. www/audio/
+          [ -d "data" ] && cp -r data/. www/data/
 
-      - name: Init Capacitor Android wrapper cleanly
+      - name: Init Capacitor Android wrapper + Native Plugins
         run: |
           mkdir -p custom_android
           [ -f "android/capacitor.config.json" ] && cp android/capacitor.config.json custom_android/
-          [ -f "android/app/src/main/res/values/strings.xml" ] && cp android/app/src/main/res/values/strings.xml custom_android/
-          [ -f "android/app/src/main/res/xml/network_security_config.xml" ] && cp android/app/src/main/res/xml/network_security_config.xml custom_android/
 
           if [ ! -f "android/gradlew" ]; then
             rm -rf android
             npm init -y
-            npm install @capacitor/core @capacitor/cli @capacitor/android
+            npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications @capacitor/haptics @capacitor/splash-screen
             npx cap init "Rukn Hussary" "com.rukn.hussary" --web-dir www
             npx cap add android
+          else
+            npm install @capacitor/local-notifications @capacitor/haptics @capacitor/splash-screen || true
           fi
 
-      - name: Apply custom Android configs and sync
-        run: |
-          if [ -f "custom_android/capacitor.config.json" ]; then
-            cp custom_android/capacitor.config.json capacitor.config.json
-          fi
-          if [ -f "custom_android/strings.xml" ]; then
-            mkdir -p android/app/src/main/res/values
-            cp custom_android/strings.xml android/app/src/main/res/values/strings.xml
-          fi
-          if [ -f "custom_android/network_security_config.xml" ]; then
-            mkdir -p android/app/src/main/res/xml
-            cp custom_android/network_security_config.xml android/app/src/main/res/xml/network_security_config.xml
-          fi
-          npx cap copy android
+          [ -f "custom_android/capacitor.config.json" ] && cp custom_android/capacitor.config.json capacitor.config.json
+          npx cap sync android
 
       - name: Apply app icon to Android mipmap folders
         run: |
@@ -92,5 +80,5 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: rukn-hussary-apk
+          name: rukn-hussary-pro-v7-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
