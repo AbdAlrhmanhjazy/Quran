@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rukn-hussary-pro-v6';
+const CACHE_NAME = 'rukn-hussary-pro-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,8 @@ const ASSETS = [
   './app.js',
   './manifest.json',
   './icon-512.png',
-  './audio/iqamah.mp3'
+  './audio/iqamah.mp3',
+  './data/quran-full.json'
 ];
 
 self.addEventListener('install', (event) => {

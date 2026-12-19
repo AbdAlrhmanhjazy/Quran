@@ -1,5 +1,17 @@
 {
   "appId": "com.rukn.hussary",
   "appName": "Rukn Hussary",
-  "webDir": "www"
+  "webDir": "www",
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1800,
+      "backgroundColor": "#0d4b37",
+      "showSpinner": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_launcher",
+      "iconColor": "#d4af37",
+      "sound": "iqamah.mp3"
+    }
+  }
 }

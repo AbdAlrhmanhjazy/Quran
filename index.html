@@ -15,6 +15,40 @@
   <div id="toast" class="toast hidden"></div>
   <button id="btnExitFocus" class="floating-exit hidden">إظهار القوائم ✕</button>
 
+  <!-- نافذة الآية: التفسير + مشاركة كصورة + تشغيل من الآية -->
+  <div id="ayahModal" class="modal hidden">
+    <div class="card modal-card">
+      <div class="row-between">
+        <strong id="ayahModalTitle">الآية</strong>
+        <button id="btnCloseAyahModal" class="btn-outline btn-sm">✕</button>
+      </div>
+      <div id="ayahModalText" class="uthmanic-preview"></div>
+      <div id="ayahTafsirBox" class="tafsir-box">اضغط «التفسير الميسّر» لعرض المعنى</div>
+      <div class="btn-grid-2">
+        <button id="btnLoadTafsir" class="btn-green btn-sm">📖 التفسير الميسّر</button>
+        <button id="btnPlayFromAyah" class="btn-gold btn-sm">▶ تشغيل من الآية</button>
+        <button id="btnShareAyahImg" class="btn-outline btn-sm">🖼 مشاركة كصورة</button>
+        <button id="btnBookmarkModalAyah" class="btn-outline btn-sm">🔖 حفظ علامة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة البحث الشامل في القرآن كله -->
+  <div id="searchModal" class="modal hidden">
+    <div class="card modal-card">
+      <div class="row-between">
+        <strong>البحث الشامل في القرآن</strong>
+        <button id="btnCloseSearchModal" class="btn-outline btn-sm">✕</button>
+      </div>
+      <div class="mushaf-toolbar" style="margin-top:8px;">
+        <input id="globalSearchInput" type="search" placeholder="اكتب كلمة للبحث في 114 سورة..." />
+        <button id="btnDoGlobalSearch" class="btn-green btn-sm">بحث</button>
+      </div>
+      <div id="globalSearchCount" class="muted small-note"></div>
+      <div id="globalSearchResults" class="list-stack" style="max-height:55vh;"></div>
+    </div>
+  </div>
+
   <header class="top-header">
     <div class="header-right-group">
       <img src="icon-512.png" alt="ركن" class="header-logo" />
@@ -22,8 +56,8 @@
     </div>
     <div class="header-left-group">
       <span id="netBadge" class="offline-badge">أوفلاين</span>
+      <button class="icon-btn" id="btnOpenSearch" title="بحث شامل">🔍</button>
       <button class="icon-btn" id="btnToggleFocus" title="وضع القراءة الهادئ">⛶</button>
-      <button class="icon-btn" id="btnToggleTajweed" title="التجويد">🎨</button>
       <button class="icon-btn" id="btnCycleTheme" title="تغيير الثيم">🌙</button>
     </div>
   </header>
@@ -37,7 +71,7 @@
             <span class="gold-pill">الصلاة القادمة</span>
             <h1 id="nextPrayerName">الفجر</h1>
             <div id="nextPrayerTime" class="hero-sub">--:--</div>
-            <div id="locationLabel" class="muted-light small-note">خان يونس • إقامة تلقائية</div>
+            <div id="locationLabel" class="muted-light small-note">خان يونس • إشعارات أصلية</div>
           </div>
           <div class="countdown-ring">
             <div id="prayerCountdown">--:--:--</div>
@@ -57,14 +91,17 @@
       <div class="card">
         <div class="row-between">
           <strong>العلامات المرجعية</strong>
-          <button id="btnJumpBookmark" class="btn-outline">انتقال</button>
+          <button id="btnJumpBookmark" class="btn-outline btn-sm">انتقال</button>
         </div>
         <div id="bookmarksList" class="bookmarks-row"></div>
       </div>
 
-      <div class="story-card">
-        <h3 id="dailyStoryTitle">قصة اليوم</h3>
-        <p id="dailyStoryBody"></p>
+      <div class="card">
+        <div class="row-between">
+          <strong>اتجاه القبلة (GPS)</strong>
+          <button id="btnCalcGpsQibla" class="btn-green btn-sm">تحديد موقعي</button>
+        </div>
+        <div id="qiblaStatus" class="muted small-note">خان يونس: ~151° جنوب شرق (اضغط للتحديث عبر GPS)</div>
       </div>
     </section>
 
@@ -73,11 +110,12 @@
       <div class="mushaf-sticky-bar">
         <select id="surahSelect"></select>
         <select id="juzSelect" title="الأجزاء"><option value="">الجزء</option></select>
-        <button id="btnPlayCurrentSurah" class="btn-green btn-sm">▶</button>
-        <button id="btnToggleMemorize" class="btn-gold btn-sm">🙈</button>
+        <button id="btnPlayCurrentSurah" class="btn-green btn-sm" title="تشغيل الحصري">▶</button>
+        <button id="btnToggleMemorize" class="btn-gold btn-sm" title="تسميع">🙈</button>
         <button id="btnFontMinus" class="btn-outline btn-sm">أ-</button>
         <button id="btnFontPlus" class="btn-outline btn-sm">أ+</button>
       </div>
+      <div id="mushafHeaderInfo" class="mushaf-bismillah"></div>
       <div id="mushafText" class="mushaf-text mushaf-full-body"></div>
       <div class="mushaf-bottom-pager">
         <button id="btnPrevSurah" class="btn-outline btn-sm">السابقة</button>
@@ -96,9 +134,9 @@
             <span id="audioSourceBadge" class="offline-badge">جاهز</span>
           </div>
           <div class="player-controls">
-            <button id="btnAudioToggle" class="btn-green">▶ تشغيل</button>
-            <button id="btnAudioStop" class="btn-danger">⏹ إيقاف</button>
-            <button id="btnAudioLoop" class="btn-outline">🔁 تكرار</button>
+            <button id="btnAudioToggle" class="btn-green btn-sm">▶ تشغيل</button>
+            <button id="btnAudioStop" class="btn-danger btn-sm">⏹ إيقاف</button>
+            <button id="btnAudioLoop" class="btn-outline btn-sm">🔁 تكرار</button>
             <select id="audioSpeed">
               <option value="0.85">0.85x</option>
               <option value="1" selected>1.0x</option>
@@ -112,70 +150,60 @@
       </div>
     </section>
 
-    <!-- المواقيت + الثلث الأخير من الليل -->
+    <!-- المواقيت + الثلث الأخير + إشعارات أندرويد -->
     <section id="tab-prayer" class="tab-panel">
       <div class="card">
         <h3>مواقيت الصلاة</h3>
         <div class="mushaf-toolbar">
           <input id="cityInput" type="text" placeholder="المدينة (مثال: Khan Yunis)" />
           <input id="countryInput" type="text" placeholder="الدولة (مثال: Palestine)" />
-          <button id="btnFetchPrayers" class="btn-green">تحديث</button>
+          <button id="btnFetchPrayers" class="btn-green btn-sm">تحديث</button>
         </div>
         <div id="prayerDateLabel" class="muted small-note" style="font-weight:700;margin-bottom:8px;"></div>
         <div id="prayerListTable" class="prayer-list-table"></div>
       </div>
 
-      <div class="card third-night-card">
+      <div class="card">
         <h3>بداية الثلث الأخير من الليل</h3>
         <div id="lastThirdTime" class="last-third-big">--:--</div>
         <div id="lastThirdNote" class="muted small-note"></div>
-        <div class="row-between" style="margin-top:8px;">
-          <span>المغرب</span>
-          <strong id="ltMaghrib">--:--</strong>
-        </div>
-        <div class="row-between">
-          <span>الفجر</span>
-          <strong id="ltFajr">--:--</strong>
-        </div>
+        <div class="row-between" style="margin-top:8px;"><span>المغرب</span><strong id="ltMaghrib">--:--</strong></div>
+        <div class="row-between"><span>الفجر</span><strong id="ltFajr">--:--</strong></div>
       </div>
 
       <div class="card">
-        <h3>الأذان والإقامة</h3>
+        <h3>الأذان والإشعارات في الخلفية</h3>
+        <button id="btnScheduleNativeAlarms" class="btn-green full-w">🔔 جدولة إشعارات الأذان (أندرويد)</button>
         <div class="btn-grid-2">
-          <button id="btnTestAdhan" class="btn-green">🔊 تجربة الأذان</button>
-          <button id="btnTestIqamah" class="btn-gold">⏱ تجربة الإقامة</button>
+          <button id="btnTestAdhan" class="btn-outline btn-sm">🔊 تجربة الأذان</button>
+          <button id="btnTestIqamah" class="btn-gold btn-sm">⏱ تجربة الإقامة</button>
         </div>
-        <button id="btnStopAdhanIqamah" class="btn-danger full-w">⏹ إيقاف الصوت</button>
+        <button id="btnStopAdhanIqamah" class="btn-danger full-w btn-sm">⏹ إيقاف الصوت</button>
       </div>
     </section>
 
-    <!-- إنجازاتي (مستوحى من الصور) -->
+    <!-- إنجازاتي -->
     <section id="tab-tasks" class="tab-panel">
       <div class="card">
         <div class="row-between">
           <h3 style="margin:0;">إنجازاتي</h3>
           <span id="tasksCounter" class="offline-badge">0 من 14 اليوم</span>
         </div>
-        <div class="muted small-note">مرتّبة بترتيب وقتها في يومك وتُحفظ تلقائياً على الجوال بدون إنترنت.</div>
-
         <div class="btn-grid-2" style="margin-top:10px;">
-          <button id="btnTasksViewToday" class="btn-gold">اليوم</button>
-          <button id="btnTasksViewStats" class="btn-outline">الإحصائيات</button>
+          <button id="btnTasksViewToday" class="btn-gold btn-sm">اليوم</button>
+          <button id="btnTasksViewStats" class="btn-outline btn-sm">الإحصائيات</button>
         </div>
-
         <div id="tasksTodayControls" class="mushaf-toolbar" style="margin-top:10px;">
           <input id="tasksDateInput" type="date" />
-          <button id="btnTasksJumpToday" class="btn-outline">اليوم</button>
+          <button id="btnTasksJumpToday" class="btn-outline btn-sm">اليوم</button>
         </div>
-
         <div id="tasksListBox" class="list-stack" style="max-height:none;"></div>
         <div id="tasksStatsBox" class="hidden" style="margin-top:10px;"></div>
-
         <div class="divider"></div>
         <div class="mushaf-toolbar">
-          <input id="newTaskTitle" type="text" placeholder="أضف إنجازاً جديداً (مثلاً: سورة الكهف)" />
-          <input id="newTaskNote" type="text" placeholder="الوقت (مثلاً: بعد الفجر)" />
-          <button id="btnAddTask" class="btn-green">إضافة</button>
+          <input id="newTaskTitle" type="text" placeholder="أضف إنجازاً جديداً" />
+          <input id="newTaskNote" type="text" placeholder="الوقت" />
+          <button id="btnAddTask" class="btn-green btn-sm">إضافة</button>
         </div>
       </div>
     </section>
@@ -189,6 +217,7 @@
     <button class="nav-item" data-go="tab-tasks"><span>✅</span><small>إنجازاتي</small></button>
   </nav>
 
+  <canvas id="shareCanvas" width="1080" height="1080" class="hidden"></canvas>
   <script src="app.js"></script>
 </body>
 </html>
