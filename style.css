@@ -60,24 +60,34 @@ body.mushaf-active .top-header { display: none; }
 .mushaf-fullscreen-panel { min-height: calc(100vh - 64px); display: none; flex-direction: column; background: var(--card); }
 .mushaf-fullscreen-panel.active { display: flex; }
 .mushaf-sticky-bar {
-  position: sticky; top: 0; z-index: 25; display: flex; gap: 5px; align-items: center;
+  position: sticky; top: 0; z-index: 25; display: flex; gap: 4px; align-items: center;
   background: var(--green); padding: 6px 8px; border-bottom: 2px solid var(--gold);
 }
 .mushaf-sticky-bar select {
-  flex: 1; min-width: 0; padding: 6px 8px; font-size: 0.85rem;
+  flex: 1; min-width: 0; padding: 6px 6px; font-size: 0.82rem;
   border-radius: 8px; border: 1px solid var(--gold); background: var(--card); color: var(--text);
 }
 .mushaf-bismillah {
   font-family: "Traditional Arabic", "Amiri", serif; text-align: center;
-  font-size: 1.45rem; color: var(--green); padding: 10px 8px 4px;
+  font-size: 1.05rem; font-weight: 700; color: var(--green); padding: 6px 8px;
   border-bottom: 1px dashed rgba(212,175,55,0.5);
 }
 body.theme-dark .mushaf-bismillah, body.theme-royal .mushaf-bismillah { color: var(--gold); }
 .mushaf-full-body {
   font-family: "Traditional Arabic", "Amiri", "Scheherazade New", serif;
-  flex: 1; padding: 12px 14px 28px; line-height: 2.35; text-align: justify;
+  flex: 1; padding: 10px 14px 32px; line-height: 2.35; text-align: justify;
   touch-action: pan-y; user-select: text;
 }
+.page-surah-banner {
+  text-align: center; background: rgba(13, 75, 55, 0.08);
+  border: 1.5px solid var(--gold); border-radius: 12px; padding: 5px 10px;
+  margin: 12px 0 6px; font-weight: 800; color: var(--green); font-size: 1.15rem;
+}
+body.theme-dark .page-surah-banner, body.theme-royal .page-surah-banner {
+  color: var(--gold); background: rgba(212, 175, 55, 0.08);
+}
+.page-bismillah { text-align: center; font-size: 1.35rem; margin-bottom: 8px; color: var(--text); }
+mark.search-hit { background: var(--gold); color: var(--green-dark); border-radius: 4px; padding: 0 3px; }
 .mushaf-bottom-pager {
   position: sticky; bottom: 64px; z-index: 22;
   display: flex; justify-content: space-between; align-items: center;
@@ -97,8 +107,9 @@ body.theme-dark .ayah-num, body.theme-royal .ayah-num { color: var(--gold); }
 .hero-card h1 { margin: 8px 0 2px; font-size: 1.65rem; }
 .muted-light { color: rgba(255,253,247,0.78); }
 .countdown-ring {
-  width: 100px; height: 100px; border-radius: 50%; border: 3px solid var(--gold);
+  width: 104px; height: 104px; border-radius: 50%; border: 3px solid var(--gold);
   display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.22);
+  font-weight: 800;
 }
 .prayer-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 .prayer-chip { background: rgba(255,255,255,0.12); border-radius: 12px; padding: 8px; text-align: center; font-size: 0.85rem; }

@@ -15,7 +15,6 @@
   <div id="toast" class="toast hidden"></div>
   <button id="btnExitFocus" class="floating-exit hidden">إظهار القوائم ✕</button>
 
-  <!-- نافذة الآية: التفسير + مشاركة كصورة + تشغيل من الآية -->
   <div id="ayahModal" class="modal hidden">
     <div class="card modal-card">
       <div class="row-between">
@@ -33,7 +32,6 @@
     </div>
   </div>
 
-  <!-- نافذة البحث الشامل في القرآن كله -->
   <div id="searchModal" class="modal hidden">
     <div class="card modal-card">
       <div class="row-between">
@@ -41,7 +39,7 @@
         <button id="btnCloseSearchModal" class="btn-outline btn-sm">✕</button>
       </div>
       <div class="mushaf-toolbar" style="margin-top:8px;">
-        <input id="globalSearchInput" type="search" placeholder="اكتب كلمة للبحث في 114 سورة..." />
+        <input id="globalSearchInput" type="search" placeholder="اكتب كلمة للبحث في 604 صفحات..." />
         <button id="btnDoGlobalSearch" class="btn-green btn-sm">بحث</button>
       </div>
       <div id="globalSearchCount" class="muted small-note"></div>
@@ -63,15 +61,14 @@
   </header>
 
   <main class="main-container">
-    <!-- الرئيسية -->
     <section id="tab-home" class="tab-panel active">
       <div class="hero-card">
         <div class="hero-top">
           <div>
             <span class="gold-pill">الصلاة القادمة</span>
-            <h1 id="nextPrayerName">الفجر</h1>
-            <div id="nextPrayerTime" class="hero-sub">--:--</div>
-            <div id="locationLabel" class="muted-light small-note">خان يونس • إشعارات أصلية</div>
+            <h1 id="nextPrayerName">--</h1>
+            <div id="nextPrayerTime" class="hero-sub">الأذان --:--</div>
+            <div id="locationLabel" class="muted-light small-note">قطاع غزة — التوقيت الرسمي</div>
           </div>
           <div class="countdown-ring">
             <div id="prayerCountdown">--:--:--</div>
@@ -101,30 +98,29 @@
           <strong>اتجاه القبلة (GPS)</strong>
           <button id="btnCalcGpsQibla" class="btn-green btn-sm">تحديد موقعي</button>
         </div>
-        <div id="qiblaStatus" class="muted small-note">خان يونس: ~151° جنوب شرق (اضغط للتحديث عبر GPS)</div>
+        <div id="qiblaStatus" class="muted small-note">خان يونس / غزة: ~151° جنوب شرق</div>
       </div>
     </section>
 
-    <!-- المصحف (ملء الشاشة) -->
     <section id="tab-mushaf" class="tab-panel mushaf-fullscreen-panel">
       <div class="mushaf-sticky-bar">
         <select id="surahSelect"></select>
         <select id="juzSelect" title="الأجزاء"><option value="">الجزء</option></select>
+        <button id="btnMushafSearch" class="btn-outline btn-sm" title="بحث">🔍</button>
         <button id="btnPlayCurrentSurah" class="btn-green btn-sm" title="تشغيل الحصري">▶</button>
         <button id="btnToggleMemorize" class="btn-gold btn-sm" title="تسميع">🙈</button>
         <button id="btnFontMinus" class="btn-outline btn-sm">أ-</button>
         <button id="btnFontPlus" class="btn-outline btn-sm">أ+</button>
       </div>
-      <div id="mushafHeaderInfo" class="mushaf-bismillah"></div>
+      <div id="mushafHeaderInfo" class="mushaf-bismillah">صفحة 1</div>
       <div id="mushafText" class="mushaf-text mushaf-full-body"></div>
       <div class="mushaf-bottom-pager">
         <button id="btnPrevSurah" class="btn-outline btn-sm">السابقة</button>
-        <span id="surahMetaLabel">سورة 1 / 114</span>
+        <span id="surahMetaLabel">صفحة 1 / 604</span>
         <button id="btnNextSurah" class="btn-outline btn-sm">التالية</button>
       </div>
     </section>
 
-    <!-- الحصري -->
     <section id="tab-audio" class="tab-panel">
       <div class="card">
         <h3>تلاوات الشيخ محمود خليل الحصري</h3>
@@ -150,17 +146,16 @@
       </div>
     </section>
 
-    <!-- المواقيت + الثلث الأخير + إشعارات أندرويد -->
     <section id="tab-prayer" class="tab-panel">
       <div class="card">
-        <h3>مواقيت الصلاة</h3>
-        <div class="mushaf-toolbar">
-          <input id="cityInput" type="text" placeholder="المدينة (مثال: Khan Yunis)" />
-          <input id="countryInput" type="text" placeholder="الدولة (مثال: Palestine)" />
-          <button id="btnFetchPrayers" class="btn-green btn-sm">تحديث</button>
-        </div>
+        <h3>مواقيت الصلاة — قطاع غزة (رسمي)</h3>
         <div id="prayerDateLabel" class="muted small-note" style="font-weight:700;margin-bottom:8px;"></div>
         <div id="prayerListTable" class="prayer-list-table"></div>
+        <div class="mushaf-toolbar" style="margin-top:10px;">
+          <input id="cityInput" type="text" placeholder="المدينة" value="Khan Yunis" />
+          <input id="countryInput" type="text" placeholder="الدولة" value="Palestine" />
+          <button id="btnFetchPrayers" class="btn-outline btn-sm">جلب من النت</button>
+        </div>
       </div>
 
       <div class="card">
@@ -182,7 +177,6 @@
       </div>
     </section>
 
-    <!-- إنجازاتي -->
     <section id="tab-tasks" class="tab-panel">
       <div class="card">
         <div class="row-between">
