@@ -45,7 +45,7 @@
   state.tasks = state.tasks || DEFAULT_TASKS;
   state.tasksLog = state.tasksLog || {};
 
-  let fullQuranData = null; // Loaded from bundled data/quran-full.json
+  let fullQuranData = null;
   let selectedAyah = { surah: 1, ayah: 1, text: '' };
   let selectedTaskDate = new Date().toISOString().slice(0, 10);
   const audioEl = document.getElementById('hussaryAudio');
@@ -84,6 +84,37 @@
     let m = mh * 60 + mm, f = fh * 60 + fm; if (f <= m) f += 1440;
     const start = (m + Math.round(((f - m) * 2) / 3)) % 1440;
     return to12h(`${String(Math.floor(start / 60)).padStart(2,'0')}:${String(start % 60).padStart(2,'0')}`);
+  }
+
+  function getNextPrayerInfo(pList) {
+    const now = new Date();
+    const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    const prayers = pList.filter(p => p.name !== 'الشروق');
+
+    for (const p of prayers) {
+      const [h, m] = p.time.split(':').map(Number);
+      const pSec = h * 3600 + m * 60;
+      if (pSec > nowSec) {
+        return { prayer: p, diffSec: pSec - nowSec };
+      }
+    }
+    const fajr = prayers[0];
+    const [fh, fm] = fajr.time.split(':').map(Number);
+    const fajrSecTomorrow = (24 * 3600) + (fh * 3600 + fm * 60);
+    return { prayer: fajr, diffSec: fajrSecTomorrow - nowSec };
+  }
+
+  function updateNextPrayerAndCountdown() {
+    const pList = state.prayers || DEFAULT_PRAYERS;
+    const { prayer, diffSec } = getNextPrayerInfo(pList);
+
+    const hh = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+    const ss = String(diffSec % 60).padStart(2, '0');
+
+    document.getElementById('nextPrayerName').textContent = prayer.name;
+    document.getElementById('nextPrayerTime').textContent = `الأذان ${to12h(prayer.time)}`;
+    document.getElementById('prayerCountdown').textContent = `${hh}:${mm}:${ss}`;
   }
 
   async function loadBundledFullQuran() {
@@ -219,16 +250,17 @@
   }
 
   function renderPrayers() {
-    const pList = state.prayers;
+    const pList = state.prayers || DEFAULT_PRAYERS;
     document.getElementById('prayerDateLabel').textContent = new Date().toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
     document.getElementById('prayerListTable').innerHTML = pList.map(p => `<div class="prayer-row-item"><span>${p.name}</span><strong>${to12h(p.time)}</strong></div>`).join('');
     document.getElementById('prayerStrip').innerHTML = pList.filter(p => ['الفجر','الظهر','المغرب'].includes(p.name)).map(p => `<div class="prayer-chip"><strong>${p.name}</strong><div>${to12h(p.time)}</div></div>`).join('');
     const mg = pList.find(p=>p.name==='المغرب')?.time||'16:58', fj = pList.find(p=>p.name==='الفجر')?.time||'05:12';
     document.getElementById('lastThirdTime').textContent = calcLastThird(mg, fj);
     document.getElementById('lastThirdNote').textContent = `الحساب من مغرب اليوم (${to12h(mg)}) حتى فجر الغد (${to12h(fj)}).`;
-    document.getElementById('ltMaghrib').textContent = to12h(mg); document.getElementById('ltFajr').textContent = to12h(fj);
-    document.getElementById('nextPrayerName').textContent = pList[0].name;
-    document.getElementById('nextPrayerTime').textContent = `الأذان ${to12h(pList[0].time)}`;
+    document.getElementById('ltMaghrib').textContent = to12h(mg);
+    document.getElementById('ltFajr').textContent = to12h(fj);
+
+    updateNextPrayerAndCountdown();
   }
 
   async function fetchPrayersByCity() {
@@ -300,10 +332,7 @@
 
     loadBundledFullQuran().then(() => renderMushaf());
     renderBookmarks(); renderAudioList(); renderPrayers(); renderTasks();
-    setInterval(() => {
-      const now = new Date();
-      document.getElementById('prayerCountdown').textContent = `01:${String(59-now.getMinutes()).padStart(2,'0')}:${String(59-now.getSeconds()).padStart(2,'0')}`;
-    }, 1000);
+    setInterval(updateNextPrayerAndCountdown, 1000);
 
     document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{ hapticLight(); goTab(b.dataset.go); }));
     sel.addEventListener('change', e=>{ state.currentSurah=Number(e.target.value); save(); renderMushaf(); });
@@ -315,7 +344,6 @@
     document.getElementById('btnFontMinus').addEventListener('click', ()=>{ state.fontSize=Math.max(1.1,+(state.fontSize-0.15).toFixed(2)); save(); renderMushaf(); });
     document.getElementById('btnPlayCurrentSurah').addEventListener('click', ()=>playSurah(state.currentSurah));
 
-    // Ayah Click -> Modal (Tafsir, Share Image, Play From Ayah)
     document.getElementById('mushafText').addEventListener('click', e=>{
       const el = e.target.closest('[data-ayah]'); if (!el) return;
       const num = Number(el.dataset.ayah);
@@ -341,7 +369,6 @@
       save(); renderBookmarks(); document.getElementById('ayahModal').classList.add('hidden'); toast('تم حفظ العلامة ✓');
     });
 
-    // Global Search
     document.getElementById('btnOpenSearch').addEventListener('click', ()=>document.getElementById('searchModal').classList.remove('hidden'));
     document.getElementById('btnCloseSearchModal').addEventListener('click', ()=>document.getElementById('searchModal').classList.add('hidden'));
     document.getElementById('btnDoGlobalSearch').addEventListener('click', doGlobalSearch);
@@ -351,7 +378,6 @@
       document.getElementById('searchModal').classList.add('hidden'); goTab('tab-mushaf'); renderMushaf();
     });
 
-    // Swipe right/left on Mushaf
     const mb = document.getElementById('mushafText'); let tx=0, ty=0;
     mb.addEventListener('touchstart', e=>{ tx=e.changedTouches[0].screenX; ty=e.changedTouches[0].screenY; }, { passive:true });
     mb.addEventListener('touchend', e=>{
@@ -361,7 +387,6 @@
       else if (dx<0 && state.currentSurah>1) { state.currentSurah--; save(); renderMushaf(); toast('→ السورة السابقة'); }
     }, { passive:true });
 
-    // Auto-highlight ayah during recitation
     audioEl.addEventListener('timeupdate', ()=>{
       const verses = state.quranCache[state.currentSurah];
       if (!verses || !verses.length || !audioEl.duration || isNaN(audioEl.duration)) return;
