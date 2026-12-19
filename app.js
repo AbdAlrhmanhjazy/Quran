@@ -159,6 +159,21 @@
     } catch {}
   }
 
+  async function loadBundledFullTafsir() {
+    try {
+      const res = await fetch('data/tafsir-muyassar.json');
+      if (!res.ok) return;
+      const json = await res.json();
+      if (json?.data?.surahs?.length === 114) {
+        json.data.surahs.forEach(s => {
+          s.ayahs.forEach(a => {
+            state.tafsirCache[`${s.number}:${a.numberInSurah}`] = a.text;
+          });
+        });
+      }
+    } catch {}
+  }
+
   function renderMushaf(highlightQuery = '') {
     const p = Math.min(604, Math.max(1, Number(state.currentPage) || 1));
     state.currentPage = p;
@@ -221,7 +236,7 @@
     ctx.fillStyle = '#0d4b37'; ctx.fillRect(0, 0, 1080, 1080);
     ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 18; ctx.strokeRect(48, 48, 984, 984);
     ctx.fillStyle = '#f7f3e8'; ctx.textAlign = 'center'; ctx.direction = 'rtl';
-    ctx.font = 'bold 46px "Traditional Arabic", serif';
+    ctx.font = 'bold 46px "AmiriQuranOffline", "Traditional Arabic", serif';
     const words = selectedAyah.text.split(' '); let line = '', y = 360;
     for (const w of words) {
       const t = line + w + ' ';
@@ -303,8 +318,9 @@
     state.currentSurah = surahId; save();
     const meta = SURAHS.find(s=>s[0]===surahId)||SURAHS[0];
     document.getElementById('nowPlayingLabel').textContent = `الشيخ الحصري — سورة ${meta[1]}`;
-    audioEl.src = `https://server13.mp3quran.net/husr/${pad3(surahId)}.mp3`;
-    audioEl.loop = state.loopAudio; audioEl.playbackRate = Number(state.audioSpeed||1);
+    audioEl.src = `audio/husr/${pad3(surahId)}.mp3`;
+    audioEl.loop = state.loopAudio;
+    audioEl.playbackRate = Number(state.audioSpeed||1);
     audioEl.onloadedmetadata = () => { if (seekRatio !== null && audioEl.duration) audioEl.currentTime = audioEl.duration * seekRatio; };
     audioEl.play().catch(() => toast('اضغط تشغيل مرة أخرى'));
     if ('mediaSession' in navigator) {
@@ -331,6 +347,7 @@
     for (let j=1;j<=30;j++) jsel.innerHTML += `<option value="${j}">جزء ${j}</option>`;
 
     loadBundledFullQuran().then(() => renderMushaf());
+    loadBundledFullTafsir();
     renderBookmarks(); renderAudioList(); renderPrayers(); renderTasks();
     setInterval(updateNextPrayerAndCountdown, 1000);
 
@@ -410,7 +427,7 @@
     document.getElementById('btnFetchPrayers').addEventListener('click', async ()=>{
       const c=document.getElementById('cityInput').value.trim()||'Khan Yunis', co=document.getElementById('countryInput').value.trim()||'Palestine';
       try {
-        const t=(await (await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(c)}&country=${encodeURIComponent(co)}}&method=5`)).json()).data.timings;
+        const t=(await (await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(c)}&country=${encodeURIComponent(co)}&method=5`)).json()).data.timings;
         state.prayers=[{name:'الفجر',time:t.Fajr.slice(0,5)},{name:'الشروق',time:t.Sunrise.slice(0,5)},{name:'الظهر',time:t.Dhuhr.slice(0,5)},{name:'العصر',time:t.Asr.slice(0,5)},{name:'المغرب',time:t.Maghrib.slice(0,5)},{name:'العشاء',time:t.Isha.slice(0,5)}];
         save(); renderPrayers(); toast('تم تحديث المواقيت ✓');
       } catch { toast('تعذر التحديث'); }
