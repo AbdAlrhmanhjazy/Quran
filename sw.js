@@ -1,10 +1,11 @@
-const CACHE_NAME = 'rukn-hussary-offline-v1';
+const CACHE_NAME = 'rukn-hussary-offline-v2';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
   './manifest.json',
+  './icon-512.png',
   './audio/iqamah.mp3'
 ];
 
