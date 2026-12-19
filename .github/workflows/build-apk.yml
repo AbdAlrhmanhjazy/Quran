@@ -1,4 +1,4 @@
-name: Build Rukn Hussary APK (Pro v7)
+name: Build Rukn Hussary APK (Full Offline)
 
 on:
   workflow_dispatch:
@@ -23,23 +23,39 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Download Full Offline Quran (114 Surahs) into data/quran-full.json
+      - name: Download Full Offline Quran, Tafsir & Uthmanic Font
         run: |
-          mkdir -p data
-          curl -fsSL "https://api.alquran.cloud/v1/quran/quran-uthmani" -o data/quran-full.json || echo "Warning: could not fetch full quran"
-          ls -lh data/
+          mkdir -p data fonts audio/husr
+          echo "Downloading Full Quran (114 Surahs)..."
+          curl -fsSL "https://api.alquran.cloud/v1/quran/quran-uthmani" -o data/quran-full.json || echo "Warning: quran download failed"
+          echo "Downloading Tafsir Muyassar..."
+          curl -fsSL "https://api.alquran.cloud/v1/quran/ar.muyassar" -o data/tafsir-muyassar.json || echo "Warning: tafsir download failed"
+          echo "Downloading Amiri Quran Font..."
+          curl -fsSL "https://github.com/alif-type/amiri/raw/main/fonts/ttf/AmiriQuran.ttf" -o fonts/AmiriQuran.ttf || echo "Warning: font download failed"
+          ls -lh data/ fonts/
+
+      - name: Download Sheikh Al-Hussary Audio (114 Surahs)
+        run: |
+          mkdir -p audio/husr
+          for i in $(seq -w 1 114); do
+            if [ ! -f "audio/husr/${i}.mp3" ]; then
+              curl -sL --retry 2 --max-time 60 "https://server13.mp3quran.net/husr/${i}.mp3" -o "audio/husr/${i}.mp3" || rm -f "audio/husr/${i}.mp3"
+            fi
+          done
+          du -sh audio/husr
 
       - name: Prepare web bundle (www)
         run: |
           rm -rf www
-          mkdir -p www/audio www/data
+          mkdir -p www/audio www/data www/fonts
           for f in index.html style.css app.js manifest.json sw.js icon-512.png; do
             [ -f "$f" ] && cp "$f" www/
           done
           [ -d "audio" ] && cp -r audio/. www/audio/
           [ -d "data" ] && cp -r data/. www/data/
+          [ -d "fonts" ] && cp -r fonts/. www/fonts/
 
-      - name: Init Capacitor Android wrapper + Native Plugins
+      - name: Init Capacitor Android wrapper + Native Plugins (v6)
         run: |
           mkdir -p custom_android
           [ -f "android/capacitor.config.json" ] && cp android/capacitor.config.json custom_android/
@@ -80,5 +96,5 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: rukn-hussary-pro-v7-apk
+          name: rukn-hussary-full-offline-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
