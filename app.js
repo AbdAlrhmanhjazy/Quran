@@ -99,6 +99,10 @@
     return to12h(`${String(Math.floor(start / 60)).padStart(2,'0')}:${String(start % 60).padStart(2,'0')}`);
   }
 
+  function stripTashkeel(str) {
+    return str.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').replace(/[إأآا]/g, 'ا').replace(/ى/g, 'ي');
+  }
+
   function getNextPrayerInfo(pList) {
     const now = new Date();
     const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
@@ -173,13 +177,20 @@
 
     let html = '';
     const q = highlightQuery.trim();
+    const qNorm = stripTashkeel(q);
     for (const item of items) {
       if (item.ayah === 1) {
         html += `<div class="page-surah-banner">سورة ${item.surahName}</div>`;
         if (item.surah !== 1 && item.surah !== 9) html += `<div class="page-bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>`;
       }
       let body = state.memorizeMode ? '••••••••' : item.text;
-      if (q && !state.memorizeMode && body.includes(q)) body = body.split(q).join(`<mark class="search-hit">${q}</mark>`);
+      if (q && !state.memorizeMode) {
+        if (body.includes(q)) {
+          body = body.split(q).join(`<mark class="search-hit">${q}</mark>`);
+        } else if (qNorm && stripTashkeel(body).includes(qNorm)) {
+          body = `<mark class="search-hit">${body}</mark>`;
+        }
+      }
       html += `<span class="ayah-item" data-surah="${item.surah}" data-ayah="${item.ayah}">${body} <span class="ayah-num">﴿${item.ayah}﴾</span> </span>`;
     }
     box.innerHTML = html;
@@ -232,20 +243,24 @@
   }
 
   function doGlobalSearch() {
-    const q = document.getElementById('globalSearchInput').value.trim();
+    const rawQ = document.getElementById('globalSearchInput').value.trim();
     const resBox = document.getElementById('globalSearchResults');
     const countBox = document.getElementById('globalSearchCount');
-    if (q.length < 2) { countBox.textContent = 'اكتب حرفين على الأقل'; return; }
+    if (rawQ.length < 2) { countBox.textContent = 'اكتب حرفين على الأقل'; return; }
+
+    const q = stripTashkeel(rawQ);
     const hits = [];
     for (const p of Object.keys(pagesMap)) {
       for (const item of pagesMap[p]) {
-        if (item.text.includes(q) && hits.length < 60) {
+        if (stripTashkeel(item.text).includes(q) && hits.length < 60) {
           hits.push({ page: Number(p), surah: item.surah, name: item.surahName, ayah: item.ayah, text: item.text });
         }
       }
     }
     countBox.textContent = `عدد النتائج: ${hits.length}`;
-    resBox.innerHTML = hits.map(h => `<div class="list-row" data-jump-page="${h.page}" data-jump-q="${q}"><div><strong>${h.name} (آية ${h.ayah}) — صفحة ${h.page}</strong><div class="muted small-note">${h.text.slice(0,90)}...</div></div></div>`).join('') || '<div class="muted">لا توجد نتائج.</div>';
+    resBox.innerHTML = hits.map(h =>
+      `<div class="list-row" data-jump-page="${h.page}" data-jump-q="${rawQ}"><div><strong>${h.name} (آية ${h.ayah}) — صفحة ${h.page}</strong><div class="muted small-note">${h.text.slice(0,90)}...</div></div></div>`
+    ).join('') || '<div class="muted">لا توجد نتائج.</div>';
   }
 
   function renderBookmarks() {
@@ -395,7 +410,7 @@
     document.getElementById('btnFetchPrayers').addEventListener('click', async ()=>{
       const c=document.getElementById('cityInput').value.trim()||'Khan Yunis', co=document.getElementById('countryInput').value.trim()||'Palestine';
       try {
-        const t=(await (await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(c)}&country=${encodeURIComponent(co)}&method=5`)).json()).data.timings;
+        const t=(await (await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(c)}&country=${encodeURIComponent(co)}}&method=5`)).json()).data.timings;
         state.prayers=[{name:'الفجر',time:t.Fajr.slice(0,5)},{name:'الشروق',time:t.Sunrise.slice(0,5)},{name:'الظهر',time:t.Dhuhr.slice(0,5)},{name:'العصر',time:t.Asr.slice(0,5)},{name:'المغرب',time:t.Maghrib.slice(0,5)},{name:'العشاء',time:t.Isha.slice(0,5)}];
         save(); renderPrayers(); toast('تم تحديث المواقيت ✓');
       } catch { toast('تعذر التحديث'); }
