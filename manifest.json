@@ -1,0 +1,10 @@
+{
+  "name": "مصحف الحصري - ركن",
+  "short_name": "مصحف الحصري",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f7f3e8",
+  "theme_color": "#0d4b37",
+  "dir": "rtl",
+  "lang": "ar"
+}

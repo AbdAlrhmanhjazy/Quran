@@ -1,0 +1,94 @@
+:root {
+  --green: #0d4b37;
+  --green-dark: #083325;
+  --gold: #d4af37;
+  --cream: #f7f3e8;
+  --card: #fffdf7;
+  --text: #102a20;
+  --muted: #5c6862;
+  --danger: #b83227;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  direction: rtl;
+  padding-bottom: 84px;
+}
+.hidden { display: none !important; }
+.top-header {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--green); color: #fffdf7;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px; border-bottom: 2px solid var(--gold);
+}
+.header-right-group, .header-left-group { display: flex; align-items: center; gap: 8px; }
+.header-title { font-weight: 700; font-size: 1.05rem; }
+.icon-btn { border: 1px solid var(--gold); background: rgba(255,255,255,0.1); color: #fffdf7; border-radius: 10px; padding: 6px 10px; cursor: pointer; }
+.offline-badge { background: var(--gold); color: var(--green-dark); font-weight: 700; font-size: 0.75rem; padding: 3px 9px; border-radius: 99px; }
+.main-container { max-width: 780px; margin: 0 auto; padding: 12px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.hero-card {
+  background: linear-gradient(145deg, var(--green), var(--green-dark));
+  color: #fffdf7; border: 1.5px solid var(--gold); border-radius: 20px; padding: 16px; margin-bottom: 12px;
+}
+.hero-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.gold-pill { background: var(--gold); color: var(--green-dark); font-weight: 700; font-size: 0.75rem; padding: 3px 10px; border-radius: 99px; }
+.hero-card h1 { margin: 8px 0 2px; font-size: 1.6rem; }
+.countdown-ring {
+  width: 104px; height: 104px; border-radius: 50%; border: 3px solid var(--gold);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.2);
+}
+.prayer-strip, .prayer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.prayer-chip { background: rgba(255,255,255,0.1); border-radius: 12px; padding: 8px; text-align: center; font-size: 0.85rem; }
+.quick-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+.tile-btn {
+  background: var(--card); border: 1.5px solid rgba(212,175,55,0.55); border-radius: 16px;
+  padding: 14px; font-size: 0.95rem; font-weight: 700; color: var(--green); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.story-card, .card {
+  background: var(--card); border: 1.5px solid rgba(212,175,55,0.45); border-radius: 18px; padding: 14px; margin-bottom: 12px;
+}
+.story-card { background: var(--green-dark); color: #f7f3e8; border-color: var(--gold); }
+.story-card h3 { margin: 0 0 6px; color: var(--gold); }
+.mushaf-toolbar { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+select { flex: 1; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--gold); background: #fff; font-size: 0.95rem; }
+.mushaf-text { font-size: 1.45rem; line-height: 2.3; text-align: justify; padding: 10px 4px; }
+.ayah-item { padding: 2px 4px; border-radius: 6px; }
+.ayah-item.active { background: rgba(212,175,55,0.35); }
+body.tajweed-on .tj-ghunnah { color: #1b8a5a; font-weight: 700; }
+body.tajweed-on .tj-qalqalah { color: #1565c0; font-weight: 700; }
+body.tajweed-on .tj-madd { color: #c62828; font-weight: 700; }
+.tajweed-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 0.8rem; margin-bottom: 8px; }
+.tajweed-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-left: 4px; }
+.pager-row { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.btn-green { background: var(--green); color: #fffdf7; border: none; border-radius: 12px; padding: 10px 14px; font-weight: 700; cursor: pointer; }
+.btn-gold { background: var(--gold); color: var(--green-dark); border: none; border-radius: 12px; padding: 10px 14px; font-weight: 700; cursor: pointer; }
+.btn-outline { background: transparent; color: var(--green); border: 1.5px solid var(--green); border-radius: 12px; padding: 9px 12px; font-weight: 700; cursor: pointer; }
+.btn-danger { background: var(--danger); color: #fff; border: none; border-radius: 12px; padding: 10px 14px; font-weight: 700; cursor: pointer; }
+.full-w { width: 100%; margin-top: 8px; }
+.btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.row-between { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
+.list-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; max-height: 320px; overflow-y: auto; }
+.list-row { display: flex; justify-content: space-between; align-items: center; background: #f7f3e8; border: 1px solid rgba(212,175,55,0.35); border-radius: 12px; padding: 10px; cursor: pointer; }
+.player-box audio { width: 100%; margin-top: 10px; }
+.player-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.tasbeeh-box { text-align: center; }
+.tasbeeh-num { font-size: 3rem; font-weight: 800; color: var(--green); margin: 8px 0; }
+.tasbeeh-btn { width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--gold); background: var(--green); color: #fffdf7; font-size: 1.2rem; font-weight: 700; cursor: pointer; margin: 0 auto 10px; display: block; }
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+  background: var(--card); border-top: 1.5px solid rgba(212,175,55,0.55);
+  display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px;
+}
+.nav-item { border: none; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-weight: 700; font-size: 0.75rem; cursor: pointer; padding: 6px 2px; border-radius: 12px; }
+.nav-item.active { background: var(--green); color: var(--gold); }
+.muted { color: var(--muted); }
+.small-note { font-size: 0.8rem; margin-top: 6px; }
+.toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 99; background: var(--green); color: var(--gold); padding: 8px 16px; border-radius: 99px; font-weight: 700; border: 1px solid var(--gold); }

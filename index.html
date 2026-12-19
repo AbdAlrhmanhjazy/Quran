@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مصحف الحصري — ركن</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0d4b37" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="toast" class="toast hidden"></div>
+
+  <header class="top-header">
+    <div class="header-right-group">
+      <button class="icon-btn" id="btnOpenSurahs" title="السور">☰</button>
+      <span class="header-title">مصحف الحصري</span>
+    </div>
+    <div class="header-left-group">
+      <span id="offlineBadge" class="offline-badge">أوفلاين</span>
+      <button class="icon-btn" id="btnToggleTajweed" title="التجويد">🎨</button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- الرئيسية -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div>
+            <span class="gold-pill">الصلاة القادمة</span>
+            <h1 id="nextPrayerName">الفجر</h1>
+            <div id="nextPrayerTime" class="hero-sub">--:--</div>
+          </div>
+          <div class="countdown-ring">
+            <div id="prayerCountdown">--:--:--</div>
+            <small>المتبقي</small>
+          </div>
+        </div>
+        <div id="prayerStrip" class="prayer-strip"></div>
+      </div>
+
+      <div class="quick-actions">
+        <button class="tile-btn" data-go="tab-mushaf"><span>📖</span>المصحف</button>
+        <button class="tile-btn" data-go="tab-audio"><span>🎧</span>الحصري</button>
+        <button class="tile-btn" data-go="tab-prayer"><span>🕌</span>الأذان والإقامة</button>
+        <button class="tile-btn" data-go="tab-azkar"><span>📿</span>الأذكار والسبحة</button>
+      </div>
+
+      <div class="story-card">
+        <h3 id="dailyStoryTitle">قصة اليوم</h3>
+        <p id="dailyStoryBody"></p>
+      </div>
+    </section>
+
+    <!-- المصحف -->
+    <section id="tab-mushaf" class="tab-panel">
+      <div class="card">
+        <div class="mushaf-toolbar">
+          <select id="surahSelect"></select>
+          <button id="btnPlayCurrentSurah" class="btn-green">▶ استماع للحصري</button>
+        </div>
+        <div id="tajweedLegend" class="tajweed-legend hidden">
+          <span><i style="background:#1b8a5a"></i>الغنّة</span>
+          <span><i style="background:#1565c0"></i>القلقلة</span>
+          <span><i style="background:#c62828"></i>المدود</span>
+          <span><i style="background:#8e24aa"></i>الإخفاء</span>
+        </div>
+        <div id="mushafText" class="mushaf-text"></div>
+        <div class="pager-row">
+          <button id="btnPrevPage" class="btn-outline">السابقة</button>
+          <span id="pageIndicator">صفحة 1 / 604</span>
+          <button id="btnNextPage" class="btn-outline">التالية</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- الصوتيات وتنزيل الحصري -->
+    <section id="tab-audio" class="tab-panel">
+      <div class="card">
+        <h3>تلاوات الشيخ محمود خليل الحصري</h3>
+        <p class="muted">يدعم التخزين المحلي للعمل بدون إنترنت مع رجوع احتياطي عند الحاجة.</p>
+        <div class="player-box">
+          <div id="nowPlayingLabel">اختر سورة للتشغيل</div>
+          <div class="player-controls">
+            <button id="btnAudioToggle" class="btn-green">▶ تشغيل</button>
+            <button id="btnAudioStop" class="btn-danger">⏹ إيقاف</button>
+            <button id="btnCacheSurah" class="btn-outline">⬇ حفظ أوفلاين</button>
+          </div>
+          <audio id="hussaryAudio" controls preload="none"></audio>
+        </div>
+        <div id="audioSurahList" class="list-stack"></div>
+      </div>
+    </section>
+
+    <!-- المواقيت والأذان والإقامة -->
+    <section id="tab-prayer" class="tab-panel">
+      <div class="card">
+        <h3>مواقيت الصلاة (غزة)</h3>
+        <div id="prayerGrid" class="prayer-grid"></div>
+      </div>
+      <div class="card">
+        <h3>الأذان والإقامة</h3>
+        <div class="row-between">
+          <span>تفعيل الأذان التلقائي</span>
+          <input type="checkbox" id="chkAdhan" checked />
+        </div>
+        <div class="row-between">
+          <span>تفعيل الإقامة التلقائية</span>
+          <input type="checkbox" id="chkIqamah" checked />
+        </div>
+        <div class="muted small-note">الإقامة القياسية: الفجر 20د • الظهر 15د • العصر 15د • المغرب 10د • العشاء 15د</div>
+        <div class="btn-grid-2">
+          <button id="btnTestAdhan" class="btn-green">🔊 تجربة الأذان</button>
+          <button id="btnTestIqamah" class="btn-gold">⏱ تجربة الإقامة</button>
+        </div>
+        <div class="btn-grid-3">
+          <button id="btnQuickIqamahNow" class="btn-outline">⚡ إقامة فورية</button>
+          <button data-iq-min="3" class="btn-outline">بعد 3 د</button>
+          <button data-iq-min="5" class="btn-outline">بعد 5 د</button>
+        </div>
+        <button id="btnStopAdhanIqamah" class="btn-danger full-w">⏹ إيقاف صوت الأذان / الإقامة</button>
+      </div>
+    </section>
+
+    <!-- الأذكار والسبحة والختمة -->
+    <section id="tab-azkar" class="tab-panel">
+      <div class="card">
+        <h3>السبحة الذكية</h3>
+        <div class="tasbeeh-box">
+          <div id="tasbeehCount" class="tasbeeh-num">0</div>
+          <button id="btnTasbeehTap" class="tasbeeh-btn">سبّح</button>
+          <button id="btnTasbeehReset" class="btn-outline">تصفير</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>أذكار مختارة</h3>
+        <div id="azkarList" class="list-stack"></div>
+      </div>
+      <div class="card">
+        <h3>الختمة اليومية</h3>
+        <div id="khatmahProgressText" class="muted">0 / 114 سورة</div>
+        <button id="btnMarkSurahDone" class="btn-green full-w">✓ تسجيل السورة الحالية كمكتملة</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-go="tab-home"><span>🏠</span><small>الرئيسية</small></button>
+    <button class="nav-item" data-go="tab-mushaf"><span>📖</span><small>المصحف</small></button>
+    <button class="nav-item" data-go="tab-audio"><span>🎧</span><small>الحصري</small></button>
+    <button class="nav-item" data-go="tab-prayer"><span>🕌</span><small>المواقيت</small></button>
+    <button class="nav-item" data-go="tab-azkar"><span>📿</span><small>الأذكار</small></button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
