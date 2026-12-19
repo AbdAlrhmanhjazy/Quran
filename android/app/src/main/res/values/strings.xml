@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مصحف الحصري</string>
+    <string name="title_activity_main">مصحف الحصري</string>
+    <string name="package_name">com.rukn.hussary</string>
+    <string name="custom_url_scheme">com.rukn.hussary</string>
+</resources>
