@@ -39,27 +39,33 @@ jobs:
           fi
           ls -la www www/audio
 
-      - name: Init Capacitor Android wrapper if missing
+      - name: Init Capacitor Android wrapper cleanly
         run: |
+          mkdir -p custom_android
+          [ -f "android/capacitor.config.json" ] && cp android/capacitor.config.json custom_android/
+          [ -f "android/app/src/main/res/values/strings.xml" ] && cp android/app/src/main/res/values/strings.xml custom_android/
+          [ -f "android/app/src/main/res/xml/network_security_config.xml" ] && cp android/app/src/main/res/xml/network_security_config.xml custom_android/
+
           if [ ! -f "android/gradlew" ]; then
+            rm -rf android
             npm init -y
             npm install @capacitor/core @capacitor/cli @capacitor/android
             npx cap init "Rukn Hussary" "com.rukn.hussary" --web-dir www
             npx cap add android
           fi
 
-      - name: Apply custom Android configs if present
+      - name: Apply custom Android configs and sync
         run: |
-          if [ -f "android/capacitor.config.json" ]; then
-            cp android/capacitor.config.json capacitor.config.json
+          if [ -f "custom_android/capacitor.config.json" ]; then
+            cp custom_android/capacitor.config.json capacitor.config.json
           fi
-          if [ -f "android/app/src/main/res/values/strings.xml" ]; then
+          if [ -f "custom_android/strings.xml" ]; then
             mkdir -p android/app/src/main/res/values
-            cp android/app/src/main/res/values/strings.xml android/app/src/main/res/values/strings.xml
+            cp custom_android/strings.xml android/app/src/main/res/values/strings.xml
           fi
-          if [ -f "android/app/src/main/res/xml/network_security_config.xml" ]; then
+          if [ -f "custom_android/network_security_config.xml" ]; then
             mkdir -p android/app/src/main/res/xml
-            cp android/app/src/main/res/xml/network_security_config.xml android/app/src/main/res/xml/network_security_config.xml
+            cp custom_android/network_security_config.xml android/app/src/main/res/xml/network_security_config.xml
           fi
           npx cap copy android
 
