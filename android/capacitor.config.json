@@ -1,9 +1,5 @@
 {
   "appId": "com.rukn.hussary",
   "appName": "Rukn Hussary",
-  "webDir": "www",
-  "server": {
-    "url": "https://abdalrhmanhjazy.github.io/Quran/",
-    "cleartext": false
-  }
+  "webDir": "www"
 }
