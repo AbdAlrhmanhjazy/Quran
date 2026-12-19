@@ -1,3 +1,9 @@
+@font-face {
+  font-family: 'AmiriQuranOffline';
+  src: url('fonts/AmiriQuran.ttf') format('truetype');
+  font-display: swap;
+}
+
 :root {
   --green: #0d4b37;
   --green-dark: #083325;
@@ -26,7 +32,7 @@ body {
 }
 .modal-card { width: 100%; max-width: 440px; }
 .uthmanic-preview {
-  font-family: "Traditional Arabic", "Amiri", "Scheherazade New", serif;
+  font-family: 'AmiriQuranOffline', "Traditional Arabic", "Amiri", "Scheherazade New", serif;
   font-size: 1.55rem; line-height: 2.1; text-align: center;
   padding: 12px; margin: 8px 0; border-radius: 12px; border: 1px solid rgba(212,175,55,0.4);
 }
@@ -68,13 +74,13 @@ body.mushaf-active .top-header { display: none; }
   border-radius: 8px; border: 1px solid var(--gold); background: var(--card); color: var(--text);
 }
 .mushaf-bismillah {
-  font-family: "Traditional Arabic", "Amiri", serif; text-align: center;
+  font-family: 'AmiriQuranOffline', "Traditional Arabic", "Amiri", serif; text-align: center;
   font-size: 1.05rem; font-weight: 700; color: var(--green); padding: 6px 8px;
   border-bottom: 1px dashed rgba(212,175,55,0.5);
 }
 body.theme-dark .mushaf-bismillah, body.theme-royal .mushaf-bismillah { color: var(--gold); }
 .mushaf-full-body {
-  font-family: "Traditional Arabic", "Amiri", "Scheherazade New", serif;
+  font-family: 'AmiriQuranOffline', "Traditional Arabic", "Amiri", "Scheherazade New", serif !important;
   flex: 1; padding: 10px 14px 32px; line-height: 2.35; text-align: justify;
   touch-action: pan-y; user-select: text;
 }
@@ -86,7 +92,10 @@ body.theme-dark .mushaf-bismillah, body.theme-royal .mushaf-bismillah { color: v
 body.theme-dark .page-surah-banner, body.theme-royal .page-surah-banner {
   color: var(--gold); background: rgba(212, 175, 55, 0.08);
 }
-.page-bismillah { text-align: center; font-size: 1.35rem; margin-bottom: 8px; color: var(--text); }
+.page-bismillah {
+  font-family: 'AmiriQuranOffline', "Traditional Arabic", "Amiri", serif !important;
+  text-align: center; font-size: 1.35rem; margin-bottom: 8px; color: var(--text);
+}
 mark.search-hit { background: var(--gold); color: var(--green-dark); border-radius: 4px; padding: 0 3px; }
 .mushaf-bottom-pager {
   position: sticky; bottom: 64px; z-index: 22;
