@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rukn-hussary-pro-v4';
+const CACHE_NAME = 'rukn-hussary-pro-v5';
 const ASSETS = [
   './',
   './index.html',
