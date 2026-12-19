@@ -1,0 +1,22 @@
+name: Build Rukn Hussary Offline APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare audio directory & check offline iqamah slot
+        run: |
+          mkdir -p audio/hussary www
+          if [ -f "audio/iqamah.mp3" ]; then echo "Bundled audio/iqamah.mp3 found"; else echo "Fallback speechSynthesis active"; fi
+          cp -r index.html style.css app.js manifest.json sw.js audio www/
+      - name: Build Android APK if android project exists
+        run: |
+          if [ -f "android/gradlew" ]; then
+            cd android && chmod +x gradlew && ./gradlew assembleDebug
+          else
+            echo "Web bundle ready in www/"
+          fi
